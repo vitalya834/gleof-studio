@@ -73,3 +73,45 @@ def test_qc_lag_detection():
     a = rng.random(200)
     b = np.roll(a, 3)
     assert qc.best_lag(b, a, 8)[0] == 3
+
+
+@pytest.mark.parametrize("seconds", [0.05, 1.0, 7.89, 15.0, 52.9])
+def test_repet_sim_any_length(seconds):
+    # 7.89 с ≈ 340 кадров STFT: раньше width упирался в предел librosa и отделение падало
+    y = np.random.default_rng(0).standard_normal(int(seconds * SR)).astype(np.float32) * 0.1
+    v = audio.repet_sim(y, SR)
+    assert v.shape == y.shape and np.isfinite(v).all()
+
+
+def test_short_sections_are_merged():
+    times = [0.0, 20.0, 22.0, 40.0, 41.5, 60.0]  # части 2 с и 1.5 с
+    # признаки части берутся по её началу: 20–22 звучит как 22–40, а не как 0–20
+    feats = {20.0: np.array([0.0, 1.0]), 22.0: np.array([0.0, 1.0]), 40.0: np.array([0.0, 1.0])}
+
+    def seg_feat(a, b):
+        return feats.get(a, np.array([1.0, 0.0]))
+
+    out = audio._merge_short(times, seg_feat, 4.0)
+    lens = [b - a for a, b in zip(out[:-1], out[1:])]
+    assert min(lens) >= 4.0 and out[0] == 0.0 and out[-1] == 60.0
+    assert 20.0 in out and 22.0 not in out  # 20–22 слита с похожей правой частью
+
+def test_chorus_from_repeated_words():
+    def words_at(t0, text):
+        return [{"word": w, "start": t0 + k * 0.5, "end": t0 + k * 0.5 + 0.4} for k, w in enumerate(text.split())]
+
+    chorus = "что же ты наделал милый снег идёт опять"
+    w = (words_at(10, "по дороге к дому шёл один под фонарём") + words_at(30, chorus)
+         + words_at(50, "утром снова двор и лёд и тишина вокруг") + words_at(70, chorus))
+    st = {"sections": [{"start": s, "end": e, "label": "verse"}
+                       for s, e in [(0, 8), (8, 28), (28, 48), (48, 68), (68, 90), (90, 100)]]}
+    audio.relabel_by_words(st, w)
+    assert [s["label"] for s in st["sections"]] == ["intro", "verse", "chorus", "verse", "chorus", "outro"]
+
+
+@pytest.mark.parametrize("dur", [5.0, 15.0, 30.0, 271.6])
+def test_contact_grid_has_no_empty_rows(dur):
+    every, cols, rows = qc.contact_grid(dur)
+    n = int(dur // every)
+    assert cols * rows >= n and cols * (rows - 1) < n and n <= 30
+    assert cols * rows - n <= 2  # почти без пустых клеток

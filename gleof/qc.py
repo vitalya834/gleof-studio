@@ -102,8 +102,21 @@ def detect_video(ff: str, video: Path) -> list[dict]:
     return issues
 
 
-def contact_sheet(ff: str, video: Path, out: Path, every: float = 2.0) -> None:
-    run([ff, "-y", "-i", str(video), "-vf", f"fps=1/{every},scale=384:-1,tile=5x6:padding=6:color=0x222222",
+def contact_grid(duration: float, max_frames: int = 30, min_every: float = 2.0) -> tuple[float, int, int]:
+    """Шаг и сетка так, чтобы кадры заполняли лист без пустых рядов: (каждые N с, колонок, рядов)."""
+    every = max(min_every, duration / max_frames)
+    n = max(1, int(duration // every))
+    # колонок 3–6: меньше всего пустых клеток в последнем ряду, при равенстве — шире
+    cols = min(range(min(3, n), min(6, n) + 1), key=lambda c: ((-(-n // c)) * c - n, -c))
+    rows = -(-n // cols)
+    return every, cols, rows
+
+
+def contact_sheet(ff: str, video: Path, out: Path, duration: float) -> None:
+    every, cols, rows = contact_grid(duration)
+    # первый кадр — в середине первого шага, а не на склейке
+    run([ff, "-y", "-ss", f"{every / 2:.2f}", "-i", str(video), "-vf",
+         f"fps=1/{every:.4f},scale=384:-1,tile={cols}x{rows}:padding=6:color=0x222222",
          "-frames:v", "1", "-update", "1", str(out)])
 
 
@@ -128,7 +141,7 @@ def cmd_qc(project: Project, cfg: dict) -> dict:
         for i in vid_issues:
             i["t"] += rng[0]  # время клипа → время песни
         issues += vid_issues
-        contact_sheet(ff, clip, qdir / "contact.jpg")
+        contact_sheet(ff, clip, qdir / "contact.jpg", rng[1] - rng[0])
         for n, i in enumerate(issues[:20]):
             if i.get("t") is not None and i["level"] == "critical":
                 p = qdir / f"issue_{n:02d}.jpg"

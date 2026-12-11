@@ -69,6 +69,24 @@ def analyze_structure(y: np.ndarray, sr: int) -> dict:
     if times[-1] < duration:
         times[-1] = duration
 
+    ft = frame_times[: feats.shape[1]]
+
+    def seg_feat(a: float, b: float) -> np.ndarray:
+        fm = (ft >= a) & (ft < b)
+        return feats[:, fm].mean(axis=1) if fm.any() else np.zeros(feats.shape[0])
+
+    # агломеративная кластеризация на всей песне бывает слишком крупной: длинные части дробим вторым проходом
+    fine = [times[0]]
+    for a, b in zip(times[:-1], times[1:]):
+        idx = np.where((ft >= a) & (ft < b))[0]
+        if b - a > MAX_SECTION_S and len(idx) > 8:
+            kk = int(np.ceil((b - a) / 24))
+            sub = librosa.segment.agglomerative(feats[:, idx], kk)
+            fine += [float(ft[idx[j]]) for j in sub if j > 0]
+        fine.append(b)
+    times = sorted(set(fine))
+    times = _merge_short(times, seg_feat, MIN_SECTION_S)
+
     rms = librosa.feature.rms(y=y, hop_length=hop)[0]
     rms_t = librosa.frames_to_time(np.arange(len(rms)), sr=sr, hop_length=hop)
     segs = []
@@ -76,8 +94,7 @@ def analyze_structure(y: np.ndarray, sr: int) -> dict:
     for a, b in zip(times[:-1], times[1:]):
         m = (rms_t >= a) & (rms_t < b)
         energy = float(rms[m].mean()) if m.any() else 0.0
-        fm = (frame_times[: feats.shape[1]] >= a) & (frame_times[: feats.shape[1]] < b)
-        seg_feats.append(feats[:, fm].mean(axis=1) if fm.any() else np.zeros(feats.shape[0]))
+        seg_feats.append(seg_feat(a, b))
         segs.append({"start": round(a, 3), "end": round(b, 3), "energy": round(energy, 5)})
 
     # кластеризация частей по похожести → метки
@@ -85,6 +102,73 @@ def analyze_structure(y: np.ndarray, sr: int) -> dict:
     for s, lab in zip(segs, labels):
         s["label"] = lab
     return {"duration": round(duration, 3), "tempo": round(tempo, 2), "beats": beats, "sections": segs}
+
+
+MIN_SECTION_S = 4.0
+MAX_SECTION_S = 40.0
+
+
+def _merge_short(times: list[float], seg_feat, min_len: float) -> list[float]:
+    """Части короче min_len сливаются с более похожим соседом (по признакам), пока такие есть."""
+    times = list(times)
+    while len(times) > 2:
+        lens = [b - a for a, b in zip(times[:-1], times[1:])]
+        i = int(np.argmin(lens))
+        if lens[i] >= min_len:
+            break
+        if i == 0:
+            drop = 1  # убрать правую границу первой части
+        elif i == len(lens) - 1:
+            drop = i  # убрать левую границу последней части
+        else:
+            f = seg_feat(times[i], times[i + 1])
+
+            def cos(g: np.ndarray) -> float:
+                return float(f @ g / (np.linalg.norm(f) * np.linalg.norm(g) + 1e-9))
+
+            left = cos(seg_feat(times[i - 1], times[i]))
+            right = cos(seg_feat(times[i + 1], times[i + 2]))
+            drop = i if left >= right else i + 1
+        times.pop(drop)
+    return times
+
+
+def repeated_word_mask(words: list[dict], n: int = 3, min_gap_s: float = 15.0) -> list[bool]:
+    """Слово «повторное», если входит в n-грамму, которая звучит ещё раз не ближе чем через min_gap_s."""
+    toks = [_norm(w["word"]) for w in words]
+    pos: dict[tuple, list[int]] = {}
+    for k in range(len(toks) - n + 1):
+        pos.setdefault(tuple(toks[k:k + n]), []).append(k)
+    rep = [False] * len(toks)
+    for ks in pos.values():
+        for k in ks:
+            if any(abs(words[k]["start"] - words[j]["start"]) >= min_gap_s for j in ks):
+                for m in range(k, k + n):
+                    rep[m] = True
+    return rep
+
+
+def relabel_by_words(st: dict, words: list[dict], chorus_share: float = 0.2) -> int:
+    """Припев = часть, где большая доля слов повторяется в другом месте песни (по звуку похоже почти всё,
+    по тексту — нет). Без слов: intro/outro по краям, бридж в середине. Возвращает число изменённых меток."""
+    secs = st.get("sections") or []
+    if len(secs) < 3 or not words:
+        return 0
+    rep = repeated_word_mask(words)
+    changed = 0
+    for i, s in enumerate(secs):
+        idx = [k for k, w in enumerate(words) if s["start"] <= (w["start"] + w["end"]) / 2 < s["end"]]
+        share = sum(rep[k] for k in idx) / len(idx) if idx else 0.0
+        s["repeat_share"] = round(share, 2)
+        if len(idx) < 3:
+            lab = "intro" if i == 0 else "outro" if i == len(secs) - 1 else "bridge"
+        else:
+            lab = "chorus" if share >= chorus_share else "verse"
+        if s.get("label") != lab:
+            s["label"] = lab
+            changed += 1
+    st["labels_from"] = "words"
+    return changed
 
 
 def _label_sections(segs: list[dict], F: np.ndarray) -> list[str]:
@@ -184,12 +268,20 @@ def repet_sim(y: np.ndarray, sr: int, chunk_s: float = 45.0) -> np.ndarray:
     out = np.zeros_like(y)
     chunk = int(chunk_s * sr)
     pad = int(2 * sr)
-    for start in range(0, len(y), chunk):
-        a, b = max(0, start - pad), min(len(y), start + chunk + pad)
+    # границы кусков; хвост короче 10 с приклеиваем к последнему куску, чтобы не обрабатывать огрызки
+    edges = list(range(0, len(y), chunk)) + [len(y)]
+    if len(edges) > 2 and edges[-1] - edges[-2] < 10 * sr:
+        edges.pop(-2)
+    for start, stop in zip(edges[:-1], edges[1:]):
+        a, b = max(0, start - pad), min(len(y), stop + pad)
         seg = y[a:b]
         S_full, phase = librosa.magphase(librosa.stft(seg, n_fft=n_fft, hop_length=hop))
+        # librosa требует width < (кадров - 1) // 2
         width = int(librosa.time_to_frames(2, sr=sr, hop_length=hop))
-        width = max(3, min(width, S_full.shape[1] // 2 - 1))
+        width = min(width, (S_full.shape[1] - 1) // 2 - 1)
+        if width < 1:  # меньше ~0.1 с звука: отделять нечего
+            out[start:stop] = seg[start - a: start - a + (stop - start)]
+            continue
         S_filter = librosa.decompose.nn_filter(S_full, aggregate=np.median, metric="cosine", width=width)
         S_filter = np.minimum(S_full, S_filter)
         mask_v = librosa.util.softmask(S_full - S_filter, 10 * S_filter, power=2)
@@ -199,7 +291,7 @@ def repet_sim(y: np.ndarray, sr: int, chunk_s: float = 45.0) -> np.ndarray:
         v = librosa.istft((H + 0.3 * Pc) * phase, hop_length=hop, length=len(seg))
         # вокал в основном 80 Гц–8 кГц: срезаем низ (бас/бочку)
         v = _highpass(v, sr, 120)
-        out[start: min(len(y), start + chunk)] = v[start - a: start - a + min(chunk, len(y) - start)]
+        out[start:stop] = v[start - a: start - a + (stop - start)]
     peak = np.abs(out).max() + 1e-9
     return (out / peak * 0.9).astype(np.float32)
 
@@ -586,6 +678,13 @@ def cmd_audio(project: Project, cfg: dict, steps: list[str] | None = None) -> No
             words, src = words_from_activity(env, lyrics), "vocal-activity (примерно; поставьте faster-whisper)"
         write_json(adir / "words.json", words)
         print(f"  слова: {len(words)} ({src})")
+        st_path = adir / "structure.json"
+        st = read_json(st_path)
+        if st:  # текст слов есть и в примерном режиме (из lyrics.txt)
+            n = relabel_by_words(st, words)
+            write_json(st_path, st)
+            parts = " ".join(f"{x['label']}@{x['start']:.0f}" for x in st["sections"])
+            print(f"  части по тексту (изменено меток: {n}): {parts}")
 
     if "visemes" in steps:
         rb = find_rhubarb(cfg)
