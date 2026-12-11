@@ -3,48 +3,186 @@
   "version": 1,
   "units": "px при высоте кадра 1080; начало координат — между стопами, ось Y вниз",
   "render": "procedural",
-  "note": "Пока PNG-набора нет (этап 3), детали рисуются процедурно. Поле image у детали включит спрайт вместо процедуры.",
+  "note": "Пока PNG-набора нет, детали рисуются процедурно в стиле народной печати (styles/gleof-folk). Поле image у детали включит спрайт вместо процедуры.",
   "palette": {
-    "outline": "#1d1a24",
-    "skin": "#f4c9a0",
-    "skinShade": "#e2a97f",
-    "hair": "#5a3a22",
-    "hairLight": "#7a5233",
-    "nose": "#d63b2f",
-    "cheekSpiral": "#b8322a",
-    "hoodie": "#8f9398",
-    "hoodieShade": "#6e7277",
-    "pants": "#3a4256",
-    "shoes": "#2a2430",
-    "scarf": "#2453a6",
-    "scarfLight": "#f3f1ea",
-    "whistle": "#f2c230",
-    "whistleCord": "#d94f3b",
-    "mouth": "#5a1820",
-    "tongue": "#e0606a",
-    "teeth": "#fffaf0",
-    "eyeWhite": "#ffffff",
-    "pupil": "#1d1a24"
+    "outline": "#24160e",
+    "shadow": "rgba(40,24,14,0.32)",
+    "skin": "#e8a866",
+    "skinShade": "#c27e45",
+    "skinLight": "#f7d39c",
+    "stubble": "#c98650",
+    "stubbleDot": "#5e3118",
+    "hair": "#8a4519",
+    "hairDark": "#5a2a10",
+    "hairLight": "#c87a36",
+    "brow": "#3a2112",
+    "nose": "#d9603f",
+    "noseShade": "#a8402a",
+    "noseLight": "#f6c79a",
+    "cheekSpiral": "#a9442b",
+    "hoodie": "#8b8279",
+    "hoodieShade": "#685e55",
+    "carve": "#eadcbf",
+    "ornament": "#a8452d",
+    "pants": "#4b3d34",
+    "pantsLight": "#8c7a68",
+    "shoes": "#3a2418",
+    "scarf": "#23415f",
+    "scarfDark": "#18304a",
+    "scarfLight": "#efdcb4",
+    "whistle": "#e8b13a",
+    "whistleLight": "#fbe3a0",
+    "whistleCord": "#a8452d",
+    "mouth": "#4a1a14",
+    "tongue": "#d8735e",
+    "teeth": "#f4e7c9",
+    "eyeWhite": "#f1e3c6",
+    "pupil": "#2a1a10"
   },
-  "lineWidth": 5,
+  "lineWidth": 6,
   "bones": {
-    "hip":       { "parent": null,    "pivot": [0, -250] },
-    "torso":     { "parent": "hip",   "pivot": [0, 0],    "length": 230, "limits": [-12, 12] },
-    "neck":      { "parent": "torso", "pivot": [0, -230] },
-    "head":      { "parent": "neck",  "pivot": [0, -10],  "radius": 128, "center": [0, -118], "limits": [-25, 25] },
-    "shoulderL": { "parent": "torso", "pivot": [-84, -205], "upper": 118, "lower": 112, "bend": -1 },
-    "shoulderR": { "parent": "torso", "pivot": [84, -205],  "upper": 118, "lower": 112, "bend": 1 },
-    "legL":      { "parent": "hip",   "pivot": [-44, 0],  "upper": 132, "lower": 128, "bend": -1, "foot": [-58, 0] },
-    "legR":      { "parent": "hip",   "pivot": [44, 0],   "upper": 132, "lower": 128, "bend": 1, "foot": [58, 0] }
+    "hip": {
+      "parent": null,
+      "pivot": [
+        0,
+        -250
+      ]
+    },
+    "torso": {
+      "parent": "hip",
+      "pivot": [
+        0,
+        0
+      ],
+      "length": 230,
+      "limits": [
+        -12,
+        12
+      ]
+    },
+    "neck": {
+      "parent": "torso",
+      "pivot": [
+        0,
+        -230
+      ]
+    },
+    "head": {
+      "parent": "neck",
+      "pivot": [
+        0,
+        -10
+      ],
+      "radius": 128,
+      "center": [
+        0,
+        -118
+      ],
+      "limits": [
+        -25,
+        25
+      ]
+    },
+    "shoulderL": {
+      "parent": "torso",
+      "pivot": [
+        -84,
+        -205
+      ],
+      "upper": 118,
+      "lower": 112,
+      "bend": -1
+    },
+    "shoulderR": {
+      "parent": "torso",
+      "pivot": [
+        84,
+        -205
+      ],
+      "upper": 118,
+      "lower": 112,
+      "bend": 1
+    },
+    "legL": {
+      "parent": "hip",
+      "pivot": [
+        -44,
+        0
+      ],
+      "upper": 132,
+      "lower": 128,
+      "bend": -1,
+      "foot": [
+        -58,
+        0
+      ]
+    },
+    "legR": {
+      "parent": "hip",
+      "pivot": [
+        44,
+        0
+      ],
+      "upper": 132,
+      "lower": 128,
+      "bend": 1,
+      "foot": [
+        58,
+        0
+      ]
+    }
   },
-  "layers": ["hairBack", "scarfTailBack", "legs", "armL", "torso", "whistle", "scarf", "head", "hairFront", "armR"],
+  "layers": [
+    "hairBack",
+    "scarfTailBack",
+    "legs",
+    "armL",
+    "torso",
+    "whistle",
+    "scarf",
+    "head",
+    "hairFront",
+    "armR"
+  ],
   "physics": {
-    "hairStrands": { "count": 9, "segments": 3, "segLength": 26, "stiffness": 0.07, "damping": 0.86, "gravity": 700 },
-    "scarfTail":   { "segments": 7, "segLength": 24, "stiffness": 0.035, "damping": 0.9, "gravity": 1100 },
-    "whistle":     { "segments": 5, "segLength": 22, "stiffness": 0.02, "damping": 0.93, "gravity": 1400 }
+    "hairStrands": {
+      "count": 12,
+      "segments": 4,
+      "segLength": 26,
+      "stiffness": 0.07,
+      "damping": 0.86,
+      "gravity": 700
+    },
+    "scarfTail": {
+      "segments": 7,
+      "segLength": 24,
+      "stiffness": 0.035,
+      "damping": 0.9,
+      "gravity": 1100
+    },
+    "whistle": {
+      "segments": 5,
+      "segLength": 22,
+      "stiffness": 0.02,
+      "damping": 0.93,
+      "gravity": 1400
+    }
   },
   "parts": {
-    "head":  { "image": null }, "torso": { "image": null }, "mouths": { "image": null },
-    "eyes":  { "image": null }, "brows": { "image": null }
+    "head": {
+      "image": null
+    },
+    "torso": {
+      "image": null
+    },
+    "mouths": {
+      "image": null
+    },
+    "eyes": {
+      "image": null
+    },
+    "brows": {
+      "image": null
+    }
   }
 }

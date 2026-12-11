@@ -13,8 +13,8 @@ Es ist zugleich ein Claude-Code-Plugin (Skills in `skills/*`, Befehle `/gleof-*`
 |---|---|
 | M1 Audio (`gleof audio`) | ✅ Struktur (Tempo, Beats, Teile), Gesang (Demucs → REPET-SIM als Rückfall), Wörter (faster-whisper + Liedtext → Ausrichtung an Phrasen), Visem-Spur (Rhubarb phonetic → Heuristik als Rückfall), Lautstärkehüllkurve |
 | M2 Storyboard (`gleof board`) | ✅ Entwurf nach Liedteilen, Prüfung (Lücken, Überlappungen, statische Einstellungen, Sänger im Bild), Animatic. Den Regietext schreibt Claude über den Skill |
-| M3 Assets (`gleof kit`) | 🟡 Prompts und Prüfung des Sets; Puppe aus PNGs und Gelenk-Editor — Stufe 3 |
-| M4 Puppe (`gleof animate`) | ✅ Knochen, 2-Knochen-IK (Füße am Boden, Arme), Verlet-Federn (Locken, Schal, Pfeife), Mund nach Visemen, Blinzeln alle 3–6 s, Brauen nach Emotion, Hüpfen mit Squash/Stretch und Antizipation, Multiplane-Kamera, Schnee, Körnung, Druckversatz, Vignette, „on twos“ |
+| M3 Assets (`gleof kit`) | 🟡 Prompts und Prüfung des Sets; GleoF-Volksdruck-Stil in prozedurale Puppe und Szene übertragen (Stufe 3, Teil 1); Puppe aus PNGs und Gelenk-Editor — als Nächstes |
+| M4 Puppe (`gleof animate`) | ✅ Knochen, 2-Knochen-IK (Füße am Boden, Arme), Verlet-Federn (Locken, Schal, Pfeife), Mund nach Visemen, Blinzeln alle 3–6 s, Brauen nach Emotion, Hüpfen mit Squash/Stretch und Antizipation, Multiplane-Kamera, Schnee, „on twos“. Volksdruck-Look (Linolschnitt): zitternde Kontur, die alle 3 Frames „kocht“, ausgeschnittene helle Striche (wandern mit dem Teil), Schraffur in Schatten, flache Farben, Papierstruktur und Sprenkel, Druckversatz |
 | M5 KI-Video (`gleof ai`) | 🟡 Prüfung von ComfyUI und VRAM; Wan/LTX-Warteschlange — Stufe 4 |
 | M6 Lippensync auf KI-Einstellungen | ⏳ Stufe 4 |
 | M7 Schnitt (`gleof edit`) | ✅ Segmente pro Einstellung + concat ohne Neukodierung, Ton = Originalsong Bit für Bit, teilweises Neu-Rendern |
@@ -128,7 +128,7 @@ projects/<song>/   song.mp3 lyrics.txt canon.md audio/ shots.json renders/ edit.
 ## Bewusste Abweichungen von der Spezifikation
 
 - Die Engine ist reines JavaScript ohne Build-Schritt (kein TypeScript), damit sie aus einem sauberen Ordner läuft.
-- Solange es kein PNG-Set gibt, wird GleoF prozedural aus `rig.json` gezeichnet (dieselben Knochen und Federn); Stufe 3 ergänzt ein Feld `image` pro Teil.
+- Solange es kein PNG-Set gibt, wird GleoF prozedural aus `rig.json` im Volksdruck-Stil gezeichnet (dieselben Knochen und Federn); später kommt ein Feld `image` pro Teil hinzu.
 
 ## Lizenz
 

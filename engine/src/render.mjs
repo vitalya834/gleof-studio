@@ -9,7 +9,7 @@ import { chromium } from "playwright-core";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..", "..");
-const BROWSER_SCRIPTS = ["core.js", "puppet.js", "anim.js", "scene.js", "main.js"];
+const BROWSER_SCRIPTS = ["core.js", "ink.js", "puppet.js", "anim.js", "scene.js", "main.js"];
 
 function parseArgs(argv) {
   const a = { shot: [], scale: 1, seed: 1984, fps: 24, format: "jpeg", crf: 18, onTwos: false };

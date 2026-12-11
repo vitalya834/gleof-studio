@@ -14,6 +14,8 @@
     const charCv = document.createElement("canvas");
     charCv.width = cv.width;
     charCv.height = cv.height;
+    const style = payload.style || {};
+    if (style.roughness !== 0) G.ink.setup(scale, style.roughness ?? 1);
     st = {
       ...payload,
       scale,
@@ -90,6 +92,8 @@
     // сдвиг заливок как в старой печати: полупрозрачная копия со смещением
     const off = (st.style?.printOffset ?? 3) * s;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // дрожащий контур печати; линия «кипит» раз в boil кадров (как перерисованная от руки)
+    ctx.filter = G.ink._ready ? G.ink.filterFor(charFrame, st.style?.boil ?? 3) : "none";
     if (off > 0) {
       ctx.globalAlpha = 0.22;
       ctx.globalCompositeOperation = "multiply";
@@ -98,6 +102,7 @@
       ctx.globalCompositeOperation = "source-over";
     }
     ctx.drawImage(st.charCv, 0, 0);
+    ctx.filter = "none";
     st.scene.drawForeground(ctx, camFn, t);
     st.scene.post(ctx, f);
 

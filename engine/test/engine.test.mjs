@@ -21,7 +21,7 @@ before(async () => {
   browser = await chromium.launch({ executablePath: exe(), headless: true });
   page = await browser.newPage();
   await page.setContent("<html><body></body></html>");
-  for (const f of ["core.js", "puppet.js", "anim.js", "scene.js", "main.js"])
+  for (const f of ["core.js", "ink.js", "puppet.js", "anim.js", "scene.js", "main.js"])
     await page.addScriptTag({ content: fs.readFileSync(path.join(SRC, f), "utf8") });
 });
 after(async () => browser && (await browser.close()));
