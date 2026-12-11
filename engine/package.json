@@ -1,0 +1,15 @@
+{
+  "name": "gleof-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GleoF Studio M4: puppet engine (Canvas 2D in headless Chromium/Edge)",
+  "license": "MIT",
+  "scripts": {
+    "render": "node src/render.mjs",
+    "test": "node --test test/engine.test.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

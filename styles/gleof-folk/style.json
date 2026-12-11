@@ -1,0 +1,9 @@
+{
+  "name": "gleof-folk",
+  "description": "Стиль GleoF: плоские заливки, тёмный контур, зимняя ночь Мурино, бумажное зерно, сдвиг заливок как в старой печати, виньетка",
+  "grain": 0.12,
+  "printOffset": 3,
+  "vignette": 0.55,
+  "palette": ["#141a3a", "#2c3470", "#5a5f9e", "#ffcf6b", "#eef2fb", "#2453a6", "#d63b2f", "#f2c230"],
+  "fonts": { "titles": "PT Sans (OFL)", "notes": "только шрифты с OFL/Apache" }
+}

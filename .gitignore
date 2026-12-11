@@ -1,0 +1,14 @@
+.venv/
+node_modules/
+__pycache__/
+*.egg-info/
+tools/bin/
+projects/*/audio/
+projects/*/renders/
+projects/*/out/
+projects/*/qc/
+.env
+.pytest_cache/
+# песни и озвучка не публикуются — только локально
+projects/*/song.*
+projects/*/*.wav

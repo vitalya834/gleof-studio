@@ -1,0 +1,7 @@
+{
+  "name": "gleof-local",
+  "owner": { "name": "GleoF" },
+  "plugins": [
+    { "name": "gleof-studio", "source": "./", "description": "Конвейер мультклипов GleoF" }
+  ]
+}

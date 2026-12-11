@@ -1,0 +1,50 @@
+{
+  "fps": 24,
+  "range": [
+    5.0,
+    35.0
+  ],
+  "clips": [
+    {
+      "shot": "s01",
+      "file": "renders/shots/s01.mp4",
+      "start": 5.0,
+      "end": 11.122,
+      "transition": "cut"
+    },
+    {
+      "shot": "s02",
+      "file": "renders/shots/s02.mp4",
+      "start": 11.122,
+      "end": 17.136,
+      "transition": "cut"
+    },
+    {
+      "shot": "s03",
+      "file": "renders/shots/s03.mp4",
+      "start": 17.136,
+      "end": 23.127,
+      "transition": "cut"
+    },
+    {
+      "shot": "s04",
+      "file": "renders/shots/s04.mp4",
+      "start": 23.127,
+      "end": 29.118,
+      "transition": "cut"
+    },
+    {
+      "shot": "s05",
+      "file": "renders/shots/s05.mp4",
+      "start": 29.118,
+      "end": 35.0,
+      "transition": "cut"
+    }
+  ],
+  "titles": [],
+  "audio": {
+    "song": "song.mp3",
+    "codec": "copy",
+    "ducking": []
+  }
+}

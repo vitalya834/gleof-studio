@@ -1,0 +1,122 @@
+[
+  {
+    "id": "s01",
+    "start": 5.0,
+    "end": 11.122,
+    "section": "verse",
+    "lyric": "Свисток звенит в ночи Шарф летит за мною лихо",
+    "location": "winter-yard",
+    "cast": [
+      "gleof"
+    ],
+    "action": "sing",
+    "emotion": "neutral",
+    "camera": {
+      "type": "push",
+      "zoom": [
+        1.0,
+        1.12
+      ]
+    },
+    "mode": "puppet",
+    "transition": "cut",
+    "notes": ""
+  },
+  {
+    "id": "s02",
+    "start": 11.122,
+    "end": 17.136,
+    "section": "verse",
+    "lyric": "Мурино, не молчи",
+    "location": "winter-yard",
+    "cast": [
+      "gleof"
+    ],
+    "action": "sing",
+    "emotion": "neutral",
+    "camera": {
+      "type": "pan",
+      "x": [
+        -0.06,
+        0.06
+      ],
+      "zoom": [
+        1.08,
+        1.08
+      ]
+    },
+    "mode": "puppet",
+    "transition": "cut",
+    "notes": ""
+  },
+  {
+    "id": "s03",
+    "start": 17.136,
+    "end": 23.127,
+    "section": "verse",
+    "lyric": "Фонари горят над домом Я пою тебе опять",
+    "location": "winter-yard",
+    "cast": [
+      "gleof"
+    ],
+    "action": "sing",
+    "emotion": "neutral",
+    "camera": {
+      "type": "drift",
+      "zoom": [
+        1.04,
+        1.0
+      ]
+    },
+    "mode": "puppet",
+    "transition": "cut",
+    "notes": ""
+  },
+  {
+    "id": "s04",
+    "start": 23.127,
+    "end": 29.118,
+    "section": "verse",
+    "lyric": "",
+    "location": "winter-yard",
+    "cast": [
+      "gleof"
+    ],
+    "action": "idle",
+    "emotion": "neutral",
+    "camera": {
+      "type": "push",
+      "zoom": [
+        1.1,
+        1.22
+      ],
+      "target": "face"
+    },
+    "mode": "puppet",
+    "transition": "cut",
+    "notes": ""
+  },
+  {
+    "id": "s05",
+    "start": 29.118,
+    "end": 35.0,
+    "section": "verse",
+    "lyric": "",
+    "location": "winter-yard",
+    "cast": [
+      "gleof"
+    ],
+    "action": "idle",
+    "emotion": "neutral",
+    "camera": {
+      "type": "push",
+      "zoom": [
+        1.0,
+        1.12
+      ]
+    },
+    "mode": "puppet",
+    "transition": "cut",
+    "notes": ""
+  }
+]

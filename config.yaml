@@ -1,0 +1,36 @@
+# GleoF Studio — общая конфигурация. Ключи API здесь НЕ хранятся: только имена переменных окружения.
+project: null            # текущий проект (имя папки в projects/), можно задать через --project
+seed: 1984               # общий seed: один и тот же shots.json + seed = тот же рендер
+fps: 24
+resolution: [1920, 1080]
+
+paths:
+  ffmpeg: null           # null = искать в PATH, затем imageio-ffmpeg из venv
+  rhubarb: null          # null = tools/bin/rhubarb/rhubarb.exe, затем PATH
+  browser: null          # null = Microsoft Edge, затем Chrome (headless, без скачивания Chromium)
+
+audio:
+  separator: auto        # auto | demucs | repet  (auto: demucs если установлен, иначе REPET-SIM на CPU)
+  whisper_model: small   # small | medium (faster-whisper, по желанию: pip install -e .[whisper])
+  language: ru
+  envelope_fps: 24
+
+render:
+  on_twos: false         # анимация «на двойках»
+  frame_format: jpeg     # jpeg (быстро) | png (без потерь) — промежуточные кадры
+  crf: 18                # качество промежуточных клипов кадров
+
+export:
+  youtube_crf: 21
+  audio_codec: copy      # copy = исходная песня бит-в-бит (mp3 в mp4); aac = перекодировать для совместимости
+
+comfyui:
+  url: http://127.0.0.1:8188
+  min_free_vram_mb: 3500
+
+cloud:                   # облака — только по команде, с ценой и подтверждением
+  budget_eur_per_clip: 10
+  keys_env:
+    kling: KLING_API_KEY
+    fal: FAL_KEY
+    higgsfield: HIGGSFIELD_API_KEY

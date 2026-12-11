@@ -1,0 +1,8 @@
+{
+  "name": "gleof-studio",
+  "version": "0.1.0",
+  "description": "GleoF Studio: гибридный конвейер музыкальных мультклипов (песня → раскадровка → кукла с физикой → монтаж). Нейросеть рисует, код анимирует.",
+  "author": { "name": "GleoF" },
+  "license": "MIT",
+  "keywords": ["animation", "lipsync", "rhubarb", "music-video", "comfyui"]
+}
